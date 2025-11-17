@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic JSON Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #ef4444;
+            --incorrect-text: #991b1b;
+            --neutral-bg: #f8fafc;
+            --neutral-border: #e2e8f0;
+            --neutral-text: #334155;
+            --bg-light: #f0f4f8;
+            --bg-white: #ffffff;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--neutral-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--bg-white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--neutral-border);
+        }
+
+        .quiz-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            color: #1e293b;
+        }
+
+        #quiz-container {
+            padding: 24px;
+        }
+
+        #progress {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        #questions-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .question-block {
+            background-color: var(--neutral-bg);
+            border: 1px solid var(--neutral-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 24px;
+            min-height: 3.5rem;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            background-color: var(--bg-white);
+            border: 2px solid var(--neutral-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:not(:disabled):hover {
+            background-color: #eef2ff;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+            font-weight: 600;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background-color: var(--correct-bg);
+            color: var(--correct-text);
+        }
+
+        .feedback.incorrect {
+            background-color: var(--incorrect-bg);
+            color: var(--incorrect-text);
+        }
+
+        #controls {
+            padding: 24px;
+            border-top: 1px solid var(--neutral-border);
+            background-color: #fcfdff;
+        }
+        
+        #next-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #next-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #score-container {
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        #score-container h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        #score-container p {
+            font-size: 1.125rem;
+            color: var(--neutral-text);
+            margin-bottom: 24px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div class="quiz-header">
+            <h1>Quiz</h1>
+        </div>
+
+        <div id="quiz-container">
+            <div id="progress">Question 1 of 6</div>
+            <div id="questions-wrapper">
+            </div>
+        </div>
+
+        <div id="score-container" class="hidden">
+            <h2>Quiz Completed!</h2>
+            <p id="score">Your score: 4 out of 5</p>
+        </div>
+        
+        <div id="controls">
+            <button id="next-btn" class="hidden">Next</button>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            const qData = [
+                {
+                    question: "What does HTML stand for?",
+                    options: [
+                        "HyperText Markup Language",
+                        "Hyperlinks and Text Markup Language",
+                        "Home Tool Markup Language",
+                        "Hyper-Text Makeup Language"
+                    ],
+                    answerIndex: 0
+                },
+                {
+                    question: "What is the capital of Japan?",
+                    options: [
+                        "Beijing",
+                        "Seoul",
+                        "Tokyo",
+                        "Bangkok"
+                    ],
+                    answerIndex: 2
+                },
+                {
+                    question: "Which planet is known as the Red Planet?",
+                    options: [
+                        "Venus",
+                        "Mars",
+                        "Jupiter",
+                        "Saturn"
+                    ],
+                    answerIndex: 1
+                },
+                {
+                    question: "What is the result of `2 + 2 * 2`?",
+                    options: [
+                        "8",
+                        "4",
+                        "6",
+                        "10"
+                    ],
+                    answerIndex: 2
+                },
+                {
+                    question: "What does 'CSS' stand for?",
+                    options: [
+                        "Computer Style Sheets",
+                        "Creative Style Sheets",
+                        "Colorful Style Sheets",
+                        "Cascading Style Sheets"
+                    ],
+                    answerIndex: 3
+                },
+                {
+                    question: "What does 'CSS' stand for?",
+                    options: [
+                        "Computer Style Sheets",
+                        "Creative Style Sheets",
+                        "Colorful Style Sheets",
+                        "Cascading Style Sheets"
+                    ],
+                    answerIndex: 3
+                }
+            ];
+
+            let currQ = 0;
+            let scr = 0;
+            const qPerPg = 3; 
+
+            const qCont = document.getElementById("quiz-container");
+            const qWrap = document.getElementById("questions-wrapper");
+            const nxtBtn = document.getElementById("next-btn");
+            const progEl = document.getElementById("progress");
+            const scrCont = document.getElementById("score-container");
+            const scrEl = document.getElementById("score");
+            const ctrlEl = document.getElementById("controls");
+
+            function initQ() {
+                currQ = 0;
+                scr = 0;
+                scrCont.classList.add("hidden");
+                qCont.classList.remove("hidden");
+                ctrlEl.classList.remove("hidden");
+                nxtBtn.classList.add("hidden");
+                showPg();
+            }
+
+            function showPg() {
+                qWrap.innerHTML = ""; 
+                nxtBtn.classList.add("hidden");
+
+                const sInd = currQ;
+                const eInd = Math.min(sInd + qPerPg, qData.length);
+                
+                progEl.textContent = `Showing questions ${sInd + 1} - ${eInd} of ${qData.length}`;
+
+                for (let i = sInd; i < eInd; i++) {
+                    const q = qData[i];
+                    
+                    const qBlk = document.createElement("div");
+                    qBlk.className = "question-block";
+                    qBlk.dataset.questionIndex = i;
+
+                    const qTxt = document.createElement("h3");
+                    qTxt.className = "question-text";
+                    qTxt.textContent = q.question;
+                    
+                    const optCont = document.createElement("div");
+                    optCont.className = "options-container";
+
+                    q.options.forEach((option, optInd) => {
+                        const btn = document.createElement("button");
+                        btn.textContent = option;
+                        btn.className = "option-btn";
+                        btn.dataset.index = optInd;
+                        btn.addEventListener("click", selAns);
+                        optCont.appendChild(btn);
+                    });
+
+                    const fb = document.createElement("div");
+                    fb.className = "feedback hidden";
+                    
+                    qBlk.appendChild(qTxt);
+                    qBlk.appendChild(optCont);
+                    qBlk.appendChild(fb);
+                    qWrap.appendChild(qBlk);
+                }
+            }
+
+            function selAns(e) {
+                const selBtn = e.target;
+                const qBlk = selBtn.closest('.question-block');
+
+                if (qBlk.dataset.answered) {
+                    return;
+                }
+                qBlk.dataset.answered = "true";
+
+                const globQInd = parseInt(qBlk.dataset.questionIndex);
+                const selInd = parseInt(selBtn.dataset.index);
+                const corrInd = qData[globQInd].answerIndex;
+                const fbEl = qBlk.querySelector('.feedback');
+                const optBtns = qBlk.querySelectorAll('.option-btn');
+
+                optBtns.forEach(btn => {
+                    btn.disabled = true;
+                });
+
+                if (selInd === corrInd) {
+                    scr++;
+                    selBtn.classList.add("correct");
+                    fbEl.textContent = "Correct!";
+                    fbEl.className = "feedback correct";
+                } else {
+                    selBtn.classList.add("incorrect");
+                    fbEl.textContent = `Wrong! The correct answer is: ${qData[globQInd].options[corrInd]}`;
+                    fbEl.className = "feedback incorrect";
+                    
+                    optBtns[corrInd].classList.add("correct");
+                }
+
+                fbEl.classList.remove("hidden");
+
+                chkPg();
+            }
+
+            function chkPg() {
+                const allBlks = document.querySelectorAll('.question-block');
+                const allAns = Array.from(allBlks).every(block => block.dataset.answered === 'true');
+
+                if (allAns) {
+                    nxtBtn.classList.remove("hidden");
+                }
+            }
+
+            function nxtPg() {
+                currQ += qPerPg;
+                if (currQ < qData.length) {
+                    showPg();
+                } else {
+                    showScr();
+                }
+            }
+
+            function showScr() {
+                qCont.classList.add("hidden");
+                ctrlEl.classList.add("hidden");
+                scrCont.classList.remove("hidden");
+                scrEl.textContent = `Your score: ${scr} out of ${qData.length}`;
+            }
+
+            nxtBtn.addEventListener("click", nxtPg);
+
+            initQ();
+
+        });
+    </script>
+
+</body>
+</html>

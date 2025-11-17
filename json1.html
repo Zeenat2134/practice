@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON</title>
+</head>
+<body>
+    <div id="output"></div>
+    <script>
+        const student ={
+            name: "abc",
+            roll: 24,
+            subject: "CSE"
+        }
+        const employe ={
+            name: "Rahul",
+            employeId:32,
+            department:"Marketing"
+        }
+        console.log(student.name);
+        console.log(employe.department);
+
+
+        const books=[
+            {title:"Book A",author:"Que"},
+            {title:"Book B",author:"tue"},
+            {title:"Book C",author:"Aue"},
+            {title:"Book D",author:"Fue"},
+            {title:"Book E",author:"Mue"}
+        ]
+        console.log(books[3]);
+
+        const car={
+            brand:"ABC",
+            model:{
+                name: "X-23R-Nexa",
+                year: 1938
+            }
+        }
+        console.log(car.model.name)
+        const stud={
+            name:"Zeenat",
+            Roll_no: 23,
+            reg_no: 12324057,
+            subj:{
+                CSE202: "OOPS",
+                CSE221: "GCP",
+                INT219: "FRONTEND"
+            }
+        }
+        console.log(stud.subj.INT219);
+
+        const obj={
+            name: "abc",
+            age: 21
+        }
+        const str=JSON.stringify(obj)
+        console.log(str);
+
+
+        $(function(){
+            const data ={name:"ABC",age:29}
+
+            $("#output").text("NAME :"+data.name+",AGE: "+data.age)
+        })
+      
+    </script>
+</body>
+</html>
