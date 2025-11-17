@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EndoAware: Endometriosis & Health Hub</title>
+    <!-- 1. Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- 3. Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- 4. Custom Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Custom styles for flashcard flip */
+        .flashcard-container {
+            perspective: 1000px;
+        }
+        .flashcard {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        .flashcard-container:hover .flashcard {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* Custom Form Styles */
+        .form-input {
+            @apply mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-400 focus:ring-2 focus:ring-purple-300 focus:ring-opacity-50 transition duration-150;
+        }
+        .form-input:hover {
+            @apply border-gray-400;
+        }
+
+        .radio-label {
+            @apply flex items-center p-2 rounded-lg hover:bg-amber-100 cursor-pointer transition duration-150;
+        }
+        .radio-label input {
+            @apply h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500;
+        }
+        .radio-label span {
+            @apply ml-2 text-sm text-gray-700;
+        }
+        
+        /* Result/Conditional Animation */
+        #resultSection {
+            transition: all 0.5s ease-in-out;
+            transform: translateY(10px);
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+        }
+        #resultSection.show {
+            transform: translateY(0);
+            opacity: 1;
+            max-height: 500px; /* Set to large enough value */
+        }
+        #intercoursePainSection {
+            transition: all 0.4s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        #intercoursePainSection.show {
+            max-height: 100px; /* or enough to show content */
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c084fc; /* purple-400 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7; /* purple-500 */
+        }
+        
+    </style>
+</head>
+<!-- Colorful page gradient -->
+<body class="bg-gradient-to-br from-pink-200 via-purple-200 to-blue-200 text-gray-800">
+
+    <!-- ======== Navigation Bar ======== -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="#" class="flex-shrink-0 flex items-center">
+                    <i class="fas fa-venus-double text-3xl text-pink-500"></i>
+                    <span class="ml-2 text-xl font-bold text-gray-800">Endo<span class="text-pink-500">Aware</span></span>
+                </a>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex md:space-x-8">
+                    <a href="#home" class="font-medium text-gray-600 hover:text-purple-500 transition duration-150">Home</a>
+                    <a href="#predictor" class="font-medium text-gray-600 hover:text-purple-500 transition duration-150">Risk Estimator</a>
+                    <a href="#awareness" class="font-medium text-gray-600 hover:text-purple-500 transition duration-150">Awareness</a>
+                    <a href="#tracker" class="font-medium text-gray-600 hover:text-purple-500 transition duration-150">Tracker</a>
+                </div>
+                
+                <!-- Mobile Menu Button (Optional, for full functionality) -->
+                <div class="md:hidden">
+                    <button class="text-gray-600 hover:text-purple-500">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======== Hero Section ======== -->
+    <section id="home" class="relative bg-gradient-to-r from-purple-500 to-pink-500 text-white py-20 sm:py-32">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">Understand Your Body.</h1>
+            <p class="text-lg md:text-2xl text-purple-100 max-w-3xl mx-auto mb-8">
+                An educational hub for endometriosis awareness, menstrual health, and a tool to help you assess your risk.
+            </p>
+            <a href="#predictor" class="bg-white text-purple-600 font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-gray-100 transform hover:scale-105 transition duration-300">
+                Go to Risk Estimator
+            </a>
+        </div>
+    </section>
+
+    <!-- ======== Main Content: Predictor & Awareness ======== -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 my-16">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            
+            <!-- ====== Left Column: Awareness Content ====== -->
+            <div id="awareness" class="lg:col-span-2 space-y-8">
+                
+                <!-- What is Endometriosis? -->
+                <div class="bg-amber-50 p-6 rounded-xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-purple-700 mb-4">What is Endometriosis?</h2>
+                    <p class="text-lg text-gray-700 mb-3">
+                        Endometriosis is a common but often misunderstood condition where tissue *similar* to the lining of the uterus (the endometrium) grows outside the uterus. This can occur on the ovaries, fallopian tubes, and other organs in the pelvis.
+                    </p>
+                    <p class="text-gray-700">
+                        This misplaced tissue acts like endometrial tissue—it thickens, breaks down, and bleeds with each menstrual cycle. But because this blood has no way to exit the body, it becomes trapped, causing inflammation, severe pain, and the formation of scar tissue (adhesions).
+                    </p>
+                </div>
+
+                <!-- Video Explanation Section -->
+                <div class="bg-amber-50 p-6 rounded-xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-purple-700 mb-4">A Visual Explanation</h2>
+                    <p class="text-gray-700 mb-4">
+                        Watch this short animated video to understand what happens inside the body during endometriosis.
+                    </p>
+                    <div class="aspect-video w-full rounded-lg overflow-hidden border border-gray-200 shadow-inner">
+                        <!-- === THIS IS THE UPDATED VIDEO LINK === -->
+                        <iframe 
+                            class="w-full h-full"
+                            src="Endometriosis.mp4" 
+                            title="What is endometriosis? - A (new) visual explanation" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+                </div>
+
+                <!-- Flashcards Section -->
+                <div class="bg-amber-50 p-6 rounded-xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-purple-700 mb-6">Key Facts: Did You Know?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Flashcard 1 -->
+                        <div class="flashcard-container h-48 rounded-lg" onclick="">
+                            <div class="flashcard w-full h-full rounded-lg shadow-md">
+                                <div class="flashcard-front absolute w-full h-full bg-pink-100 p-4 rounded-lg flex flex-col justify-center items-center text-center">
+                                    <i class="fas fa-users text-4xl text-pink-500 mb-3"></i>
+                                    <h3 class="text-xl font-semibold text-pink-800">It's common: 1 in 10</h3>
+                                    <p class="text-pink-700">(Hover to flip)</p>
+                                </div>
+                                <div class="flashcard-back absolute w-full h-full bg-pink-500 text-white p-4 rounded-lg flex items-center justify-center text-center">
+                                    <p>Approximately 1 in 10 women of reproductive age are affected by endometriosis. That's over 190 million people worldwide.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Flashcard 2 -->
+                        <div class="flashcard-container h-48 rounded-lg" onclick="">
+                            <div class="flashcard w-full h-full rounded-lg shadow-md">
+                                <div class="flashcard-front absolute w-full h-full bg-teal-100 p-4 rounded-lg flex flex-col justify-center items-center text-center">
+                                    <i class="fas fa-clock text-4xl text-teal-500 mb-3"></i>
+                                    <h3 class="text-xl font-semibold text-teal-800">Long Diagnosis Delay</h3>
+                                    <p class="text-teal-700">(Hover to flip)</p>
+                                </div>
+                                <div class="flashcard-back absolute w-full h-full bg-teal-500 text-white p-4 rounded-lg flex items-center justify-center text-center">
+                                    <p>On average, it takes 7 to 10 years to receive a formal diagnosis. Symptoms are often dismissed as "just bad cramps."</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Flashcard 3 -->
+                        <div class="flashcard-container h-48 rounded-lg" onclick="">
+                            <div class="flashcard w-full h-full rounded-lg shadow-md">
+                                <div class="flashcard-front absolute w-full h-full bg-purple-100 p-4 rounded-lg flex flex-col justify-center items-center text-center">
+                                    <i class="fas fa-user-md text-4xl text-purple-500 mb-3"></i>
+                                    <h3 class="text-xl font-semibold text-purple-800">It's Not Just Period Pain</h3>
+                                    <p class="text-purple-700">(Hover to flip)</p>
+                                </div>
+                                <div class="flashcard-back absolute w-full h-full bg-purple-500 text-white p-4 rounded-lg flex items-center justify-center text-center">
+                                    <p>Symptoms also include chronic pelvic pain (outside of periods), painful intercourse, GI issues (bloating, pain), and infertility.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Flashcard 4 -->
+                        <div class="flashcard-container h-48 rounded-lg" onclick="">
+                            <div class="flashcard w-full h-full rounded-lg shadow-md">
+                                <div class="flashcard-front absolute w-full h-full bg-yellow-100 p-4 rounded-lg flex flex-col justify-center items-center text-center">
+                                    <i class="fas fa-pills text-4xl text-yellow-500 mb-3"></i>
+                                    <h3 class="text-xl font-semibold text-yellow-800">Endo vs. PCOS</h3>
+                                    <p class="text-yellow-700">(Hover to flip)</p>
+                                </div>
+                                <div class="flashcard-back absolute w-full h-full bg-yellow-500 text-white p-4 rounded-lg flex items-center justify-center text-center">
+                                    <p>They are different! PCOS is a hormonal disorder (often causing irregular/absent periods). Endometriosis is an inflammatory tissue-based disease (often causing severe pain).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- End Left Column -->
+
+            <!-- ====== Right Column: ML Predictor ====== -->
+            <div id="predictor" class="lg:col-span-1">
+                <div class="bg-amber-50 rounded-xl shadow-lg sticky top-24 overflow-hidden transition duration-300 hover:shadow-2xl">
+                    <!-- Styled Header -->
+                    <div class="p-6 border-b border-amber-200">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Risk Estimator</h2>
+                        <p class="text-sm text-red-600 mb-1 font-medium">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> 
+                            This is an educational tool, not a medical diagnosis. Consult a healthcare professional.
+                        </p>
+                    </div>
+                    
+                    <!-- Form Section -->
+                    <div class="p-6 space-y-5">
+                        
+                        <!-- Input 1: Age -->
+                        <div>
+                            <label for="age" class="block text-sm font-medium text-gray-700">
+                                Current Age
+                            </label>
+                            <input type="number" id="age" value="25" class="form-input" placeholder="e.g., 25">
+                        </div>
+                        
+                        <!-- NEW Input: BMI -->
+                        <div>
+                            <label for="bmi" class="block text-sm font-medium text-gray-700">
+                                Body Mass Index (BMI)
+                            </label>
+                            <input type="number" id="bmi" value="22" class="form-input" placeholder="e.g., 22.5">
+                            <a href="https://www.cdc.gov/healthyweight/assessing/bmi/adult_bmi/english_bmi_calculator/bmi_calculator.html" target="_blank" class="text-xs text-purple-600 hover:underline">How to calculate BMI?</a>
+                        </div>
+                        
+                        <!-- NEW Input: Age at Menarche -->
+                        <div>
+                            <label for="age_at_menarche" class="block text-sm font-medium text-gray-700">
+                                Age of First Period (Menarche)
+                            </label>
+                            <input type="number" id="age_at_menarche" value="13" class="form-input" placeholder="e.g., 13">
+                        </div>
+
+                        <!-- Input: Sexually Active -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Are you sexually active?</label>
+                            <div class="mt-2 flex space-x-4">
+                                <label class="radio-label">
+                                    <input type="radio" id="sexuallyActiveYes" name="sexuallyActive" value="1" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500">
+                                    <span class="ml-2 text-sm text-gray-700">Yes</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" id="sexuallyActiveNo" name="sexuallyActive" value="0" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500" checked>
+                                    <span class="ml-2 text-sm text-gray-700">No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Input: Pain during Intercourse (Conditional) -->
+                        <div id="intercoursePainSection" class="space-y-1"> <!-- Handled by JS/CSS -->
+                            <label for="pain_intercourse" class="block text-sm font-medium text-gray-700">Pain During/After Intercourse (Dyspareunia)</label>
+                            <select id="pain_intercourse" class="form-input">
+                                <option value="0">None</option>
+                                <option value="3">Mild</option>
+                                <option value="7">Moderate</option>
+                                <option value="10">Severe</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Input: Period Pain -->
+                        <div>
+                            <label for="period_pain" class="block text-sm font-medium text-gray-700">Severity of Period Pain (Dysmenorrhea)</label>
+                            <select id="period_pain" class="form-input">
+                                <option value="0">None</option>
+                                <option value="3">Mild (Noticeable)</option>
+                                <option value="7">Moderate (Requires Painkillers)</option>
+                                <option value="10">Severe (Debilitating)</option>
+                            </select>
+                        </div>
+
+                        <!-- NEW Input: Chronic Pelvic Pain -->
+                        <div>
+                            <label for="chronic_pelvic_pain" class="block text-sm font-medium text-gray-700">Chronic Pelvic Pain (Pain *outside* of your period)</label>
+                            <select id="chronic_pelvic_pain" class="form-input">
+                                <option value="0">None</option>
+                                <option value="3">Mild / Occasional</option>
+                                <option value="7">Moderate / Frequent</option>
+                                <option value="10">Severe / Constant</option>
+                            </select>
+                        </div>
+
+                        <!-- Input: Heavy Bleeding -->
+                        <div>
+                            <label for="heavy_bleeding" class="block text-sm font-medium text-gray-700">Heavy Menstrual Bleeding (Menorrhagia)</label>
+                            <select id="heavy_bleeding" class="form-input">
+                                <option value="1">Light</option>
+                                <option value="5" selected>Moderate</option>
+                                <option value="8">Heavy</option>
+                                <option value="10">Very Heavy (w/ Clots)</option>
+                            </select>
+                        </div>
+
+                        <!-- Input: GI Symptoms -->
+                        <div>
+                            <label for="gi_symptoms_period" class="block text-sm font-medium text-gray-700">GI Symptoms During Period (Bloating, Pain)</label>
+                            <select id="gi_symptoms_period" class="form-input">
+                                <option value="0">Never</option>
+                                <option value="3">Rarely</option>
+                                <option value="7">Often (During Period)</option>
+                                <option value="10">Constant (Cyclic & Non-Cyclic)</option>
+                            </select>
+                        </div>
+
+                        <!-- NEW Input: Painful Bowel/Urination -->
+                        <div>
+                            <label for="pain_bowel_urination" class="block text-sm font-medium text-gray-700">Painful Bowel Movements or Urination (During Period)</label>
+                            <select id="pain_bowel_urination" class="form-input">
+                                <option value="0">Never</option>
+                                <option value="3">Rarely</option>
+                                <option value="7">Often</option>
+                                <option value="10">Severe / Always</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Input: Cycle Irregularity -->
+                        <div>
+                            <label for="cycle_irregularity" class="block text-sm font-medium text-gray-700">Cycle Irregularity</label>
+                            <select id="cycle_irregularity" class="form-input">
+                                <option value="2">Regular</option>
+                                <option value="5">Slightly Irregular</option>
+                                <option value="10">Very Irregular</option>
+                            </select>
+                        </div>
+
+                        <!-- NEW Input: Family History -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Family History of Endometriosis?</label>
+                             <div class="mt-2 flex space-x-4">
+                                <label class="radio-label">
+                                    <input type="radio" id="familyHistoryYes" name="family_history" value="1" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500">
+                                    <span class="ml-2 text-sm text-gray-700">Yes</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" id="familyHistoryNo" name="family_history" value="0" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500" checked>
+                                    <span class="ml-2 text-sm text-gray-700">No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Input: Infertility -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">History of Infertility?</label>
+                             <div class="mt-2 flex space-x-4">
+                                <label class="radio-label">
+                                    <input type="radio" id="infertilityYes" name="infertility" value="1" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500">
+                                    <span class="ml-2 text-sm text-gray-700">Yes</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" id="infertilityNo" name="infertility" value="0" class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500" checked>
+                                    <span class="ml-2 text-sm text-gray-700">No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Predict Button -->
+                    <div class="p-6 bg-amber-100 border-t border-amber-200">
+                        <button id="predictButton" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transform hover:scale-105 transition duration-300">
+                            Estimate Risk
+                        </button>
+                    </div>
+
+                    <!-- Result Display -->
+                    <div id="resultSection" class="p-6 border-t border-amber-200 text-center"> <!-- Removed 'hidden' -->
+                        
+                        <!-- NEW SCORECARD UI -->
+                        <i id="resultIcon" class="fas fa-question-circle text-5xl text-gray-400 mb-4"></i>
+                        
+                        <h3 id="resultTitle" class="text-2xl font-bold mb-2 text-gray-700">
+                            Result Pending
+                        </h3>
+                        
+                        <p id="resultPercent" class="text-lg font-medium text-gray-600 mb-4">
+                            (Score: --%)
+                        </p>
+                        
+                        <h4 class="text-md font-semibold text-gray-800 mb-2">
+                            Recommended Next Step:
+                        </h4>
+                        
+                        <p id="resultDescription" class="text-sm text-gray-700 min-h-[60px]">
+                            Please fill out the form above to get your risk estimation.
+                        </p>
+                        <!-- END NEW SCORECARD UI -->
+                        
+                    </div>
+
+                </div>
+            </div> <!-- End Right Column -->
+
+        </div>
+    </div>
+    
+    <!-- ======== Floating Menstrual Tracker ======== -->
+    <div id="tracker" class="fixed bottom-6 right-6 z-50">
+        <button id="trackerButton" class="bg-pink-500 text-white w-16 h-16 rounded-full shadow-lg flex items-center justify-center transform hover:scale-110 transition duration-300">
+            <i class="fas fa-calendar-alt text-2xl"></i>
+        </button>
+        
+        <!-- Tracker Pop-up Card -->
+        <div id="trackerCard" class="hidden absolute bottom-20 right-0 w-72 bg-amber-50 rounded-xl shadow-2xl p-4 border border-gray-200">
+            <h4 class="font-bold text-lg text-gray-800 mb-3 text-center">Cycle Calculator</h4>
+            
+            <div class="space-y-3">
+                <div>
+                    <label for="lastPeriod" class="block text-sm font-medium text-gray-700">Last Period Start Date</label>
+                    <input type="date" id="lastPeriod" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 sm:text-sm">
+                </div>
+                 <div>
+                    <label for="cycleLength" class="block text-sm font-medium text-gray-700">Average Cycle Length (days)</label>
+                    <input type="number" id="cycleLength" value="28" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 sm:text-sm">
+                </div>
+                <button id="calculateCycleButton" class="w-full bg-pink-500 text-white font-semibold py-2 rounded-lg hover:bg-pink-600 transition">
+                    Calculate
+                </button>
+                <div id="cycleResult" class="text-sm text-center font-medium text-purple-700 h-8"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== Footer Section ======== -->
+    <footer class="bg-gray-800 text-gray-300 mt-20 py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="text-2xl font-bold text-white">Endo<span class="text-pink-400">Aware</span></span>
+                    <p class="text-sm text-gray-400">Education & Awareness for Menstrual Health.</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#home" class="hover:text-pink-400">Home</a>
+                    <a href="#predictor" class="hover:text-pink-400">Estimator</a>
+                    <a href="#awareness" class="hover:text-pink-400">Awareness</a>
+                </div>
+            </div>
+            <div class="text-center text-gray-500 text-sm mt-8 border-t border-gray-700 pt-6">
+                &copy; 2025 EndoAware. For educational purposes only. Not a substitute for medical advice.
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ======== JavaScript Section ======== -->
+    
+    <!-- 1. Our Linked ML Model -->
+    <!-- This links to the JS file with the high-recall Logistic Regression model -->
+    <script src="endo_model.js" defer></script>
+    
+    <!-- 2. Our Page's UI Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. Get all DOM elements ---
+            const sexuallyActiveYes = document.getElementById('sexuallyActiveYes');
+            const sexuallyActiveNo = document.getElementById('sexuallyActiveNo');
+            const intercoursePainSection = document.getElementById('intercoursePainSection');
+            const painIntercourseSelect = document.getElementById('pain_intercourse');
+            const predictButton = document.getElementById('predictButton');
+            
+            // NEW Result Card Elements
+            const resultSection = document.getElementById('resultSection');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultPercent = document.getElementById('resultPercent');
+            const resultDescription = document.getElementById('resultDescription');
+            
+            const trackerButton = document.getElementById('trackerButton');
+            const trackerCard = document.getElementById('trackerCard');
+            const calculateCycleButton = document.getElementById('calculateCycleButton');
+            const cycleResult = document.getElementById('cycleResult');
+
+            // --- 2. Risk Estimator UI Logic ---
+
+            // Function to show/hide the conditional pain question
+            function checkSexuallyActive() {
+                if (sexuallyActiveNo.checked) {
+                    intercoursePainSection.classList.remove('show');
+                    painIntercourseSelect.value = "0"; // Reset value
+                } else {
+                    intercoursePainSection.classList.add('show');
+                }
+            }
+            checkSexuallyActive(); // Run on load
+            sexuallyActiveYes.addEventListener('change', checkSexuallyActive);
+            sexuallyActiveNo.addEventListener('change', checkSexuallyActive);
+            
+            // Handle the prediction button click
+            predictButton.addEventListener('click', () => {
+                // 1. Gather features from inputs
+                
+                // Helper to map 0-10 user scale to 0-1 model scale
+                const scale10to1 = (val) => parseFloat(val) / 10;
+                
+                const features = {
+                    'age': parseFloat(document.getElementById('age').value),
+                    'bmi': parseFloat(document.getElementById('bmi').value),
+                    'age_at_menarche': parseFloat(document.getElementById('age_at_menarche').value),
+                    
+                    // Scale 0-10 inputs to 0-1
+                    'period_pain': scale10to1(document.getElementById('period_pain').value),
+                    'chronic_pelvic_pain': scale10to1(document.getElementById('chronic_pelvic_pain').value),
+                    'pain_intercourse': scale10to1(document.getElementById('pain_intercourse').value),
+                    'heavy_bleeding': scale10to1(document.getElementById('heavy_bleeding').value),
+                    'cycle_irregularity': scale10to1(document.getElementById('cycle_irregularity').value),
+                    'gi_symptoms_period': scale10to1(document.getElementById('gi_symptoms_period').value),
+                    'pain_bowel_urination': scale10to1(document.getElementById('pain_bowel_urination').value),
+                    
+                    // Binary features (0 or 1)
+                    'family_history': parseFloat(document.querySelector('input[name="family_history"]:checked').value),
+                    'infertility': parseFloat(document.querySelector('input[name="infertility"]:checked').value)
+                };
+
+                // 2. Get prediction (This function comes from endo_model.js)
+                // We add a check to make sure the file has loaded
+                if (typeof predictEndometriosis === 'function') {
+                    const probability = predictEndometriosis(features);
+                    const riskPercent = Math.round(probability * 100);
+
+                    // 3. NEW: Map probability to strata and update scorecard
+                    resultPercent.textContent = `(Model Score: ${riskPercent}%)`;
+
+                    if (riskPercent > 75) {
+                        // Very Probable
+                        resultIcon.className = "fas fa-exclamation-triangle text-5xl text-red-500 mb-4";
+                        resultTitle.textContent = "Very Probable Risk";
+                        resultTitle.className = "text-2xl font-bold mb-2 text-red-600";
+                        resultDescription.textContent = "Your symptoms strongly align with endometriosis. We recommend scheduling an appointment with a gynaecologist or endometriosis specialist for a formal evaluation.";
+                    
+                    } else if (riskPercent > 45) {
+                        // Probable
+                        resultIcon.className = "fas fa-exclamation-circle text-5xl text-orange-500 mb-4";
+                        resultTitle.textContent = "Probable Risk";
+                        resultTitle.className = "text-2xl font-bold mb-2 text-orange-600";
+                        resultDescription.textContent = "Your symptoms are significant. It is highly recommended to discuss this symptom pattern with your doctor. Tracking your symptoms daily can be very helpful.";
+                    
+                    } else if (riskPercent > 20) {
+                        // Elevated
+                        resultIcon.className = "fas fa-info-circle text-5xl text-yellow-500 mb-4";
+                        resultTitle.textContent = "Elevated Risk";
+                        resultTitle.className = "text-2xl font-bold mb-2 text-yellow-600";
+                        resultDescription.textContent = "Your symptoms show some alignment. We recommend tracking your symptoms closely and discussing them with your doctor at your next visit.";
+                    
+                    } else {
+                        // Low
+                        resultIcon.className = "fas fa-check-circle text-5xl text-green-500 mb-4";
+                        resultTitle.textContent = "Low Risk";
+                        resultTitle.className = "text-2xl font-bold mb-2 text-green-600";
+                        resultDescription.textContent = "Your symptoms do not strongly align with a typical endometriosis profile. Continue to monitor your health and report any new or worsening pain to your doctor.";
+                    }
+
+                    // 4. Show results
+                    resultSection.classList.add('show');
+                } else {
+                    // Fallback error if the .js file failed to load
+                    resultDescription.textContent = "Error: Model file (endo_model.js) not loaded. Please ensure it's in the same folder as this HTML file.";
+                    resultTitle.textContent = "Error";
+                    resultIcon.className = "fas fa-times-circle text-5xl text-red-500 mb-4";
+                    resultSection.classList.add('show');
+                }
+            });
+
+
+            // --- 3. Floating Menstrual Tracker Logic ---
+            
+            // Toggle tracker card visibility
+            trackerButton.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent click from bubbling up to document
+                trackerCard.classList.toggle('hidden');
+            });
+
+            // Close tracker card if clicking outside
+            document.addEventListener('click', (e) => {
+                if (!trackerCard.classList.contains('hidden') && !trackerCard.contains(e.target) && !trackerButton.contains(e.target)) {
+                    trackerCard.classList.add('hidden');
+                }
+            });
+
+            // Calculate cycle
+            calculateCycleButton.addEventListener('click', () => {
+                const lastPeriodDate = document.getElementById('lastPeriod').value;
+                const cycleLength = parseInt(document.getElementById('cycleLength').value);
+
+                if (!lastPeriodDate || !cycleLength) {
+                    cycleResult.textContent = "Please fill in both fields.";
+                    cycleResult.classList.add('text-red-500');
+                    cycleResult.classList.remove('text-purple-700');
+                    return;
+                }
+
+                const startDate = new Date(lastPeriodDate);
+                // Adjust for time zone offset to avoid date skipping
+                startDate.setMinutes(startDate.getMinutes() + startDate.getTimezoneOffset());
+
+                const nextPeriodDate = new Date(startDate);
+                nextPeriodDate.setDate(startDate.getDate() + cycleLength);
+
+                const ovulationDate = new Date(startDate);
+                ovulationDate.setDate(startDate.getDate() + (cycleLength - 14)); // Simple 14-day luteal phase
+
+                const options = { month: 'short', day: 'numeric' };
+                cycleResult.innerHTML = `Est. Next Period: <strong class="block">${nextPeriodDate.toLocaleDateString('en-US', options)}</strong>`;
+                cycleResult.classList.remove('text-red-500');
+                cycleResult.classList.add('text-purple-700');
+            });
+
+        });
+    </script>
+
+</body>
+</html>
